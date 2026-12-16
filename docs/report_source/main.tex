@@ -1,0 +1,395 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=23mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor}
+\usepackage{caption,float,microtype,fancyhdr,hyperref,needspace}
+\definecolor{navy}{HTML}{183A50}
+\definecolor{teal}{HTML}{146F78}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=teal,urlcolor=teal,pdftitle={Deep Hedging with No-Transaction Band Networks},pdfauthor={V S S Ananya Yamali and Daksha Mothukuri}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textsc{Deep learning course project}}
+\fancyhead[R]{\small\textsc{IIT Madras Zanzibar}}
+\fancyfoot[L]{\small\textcolor{navy}{Yamali \& Mothukuri}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\newcommand{\spx}{\operatorname{sp}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\RL}{\operatorname{LeakyReLU}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cLow}{0.0553\%}
+\newcommand{\cHigh}{0.6738\%}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\begin{document}
+\begin{center}
+{\small\color{teal}\textsc{Research reproduction and empirical extension}}\\[6pt]
+{\LARGE\bfseries\color{navy} Deep Hedging with No-Transaction Band Networks: Reproduction, Structural Priors and Smooth Projection}\\[9pt]
+{\large V S S Ananya Yamali \quad and \quad Daksha Mothukuri}\\[3pt]
+BS in Data Science and Artificial Intelligence, IIT Madras Zanzibar\\
+{\small Deep Learning Course Project\quad $\vert$\quad 16 December 2026}
+\end{center}
+\hrule
+\vspace{7pt}
+\textbf{Abstract.}
+Hedging protects an option seller against price changes, but adjusting the hedge incurs trading costs. Deep hedging learns this balance directly from simulated profit and loss. We reproduce the public notebook and independently reconstruct the 2021 No-Transaction Band Network (NTBN) study of Imaki et al., then evaluate the structural-prior architecture of Arzel and Lehdili (2026) under a shared short-maturity environment. Our main experiments comprise 738 configurations, including 518 neural training runs. Across 21 positive fee levels, two payoffs and five seeds, reconstructed NTBN improves on the feed-forward network in all 210 matched comparisons. We isolate two changes in the newer method: an analytical bandwidth prior and a hyperbolic-tangent clamp. The latter changes holdings even when the preceding holding is already acceptable and has a sharply concentrated local gradient. We investigate a normalized Softplus replacement whose limiting map is the hard projection. At the default learning rate and two selected fees, its mean risk-adjusted price spread is 71.9--96.9\% lower than the tanh variant across the two payoffs (12/12 matched runs); the prior-initialized hard clamp nevertheless remains the stronger economic baseline at that rate. Higher-rate tests, gradient diagnostics and paired seed-level summaries temper claims of general superiority. Discretization ambiguity and unresolved high-fee lookback discrepancies are retained as reproduction limitations.
+
+\textbf{Keywords:} deep hedging, no-transaction band, structural prior, differentiable projection, gradient flow, reproduction, ablation.
+\hrule
+\section{Introduction}
+A common financial problem is deciding how much of a stock to hold to reduce the uncertainty created by a contract on that stock. If every change in the holding incurs a fee, adjusting continuously is not necessarily desirable. A good policy balances protection against large losses and avoiding unnecessary trading. Deep hedging \cite{buehler} trains a neural policy directly to optimize such a trade-off rather than requiring examples of ideal trading decisions.
+
+Imaki et al. \cite{imaki} introduce a useful architectural constraint: instead of predicting a new holding directly, predict a range of satisfactory holdings and retain the existing holding when it lies in that range. Their no-transaction band network (NTBN) addresses the dependence of today's action on yesterday's decision. Arzel and Lehdili \cite{arzel} build on it by starting from the Whalley--Wilmott (WW) approximation \cite{ww} and adding a differentiable tanh map.
+
+Our questions are: (1) can the older paper's behavior be reproduced with a transparent simulator and repeated seeds? (2) Under matched conditions, does the newer approach benefit mainly from its analytical prior or its changed projection? (3) Can a smooth map retain the behavior of a genuine no-trade band more faithfully than tanh? Our contribution is an empirical comparison and a targeted architectural extension, not a new pricing theorem or a claim of an optimal market strategy.
+
+\section{Financial intuition}
+\subsection{What is being hedged?}
+An option is a contract that gives its buyer a right linked to a stock price. In a European call, the buyer receives the difference between the final stock price and a fixed reference price (the strike), but only if that difference is positive. If the strike is 100 and the closing price is 115, the seller owes 15; if the closing price is 90, the seller owes nothing. A fixed-strike lookback call instead uses the highest price observed over the contract's life. Thus even if the stock falls afterwards, the seller may owe a payoff based on an earlier peak.
+
+The seller can buy some of the stock to offset the obligation. If the stock rises, the holding may gain value while the amount owed on the option increases. This offset is called hedging. The appropriate holding changes over time. However, buying or selling more stock incurs a transaction cost, so trading just because a target has changed slightly can be wasteful.
+
+\subsection{A no-trade range}
+Consider a hypothetical holding of 0.40 shares per option and a suggested acceptable range of $[0.20,0.70]$. Keeping 0.40 avoids a fee. If the old holding is 0.90, reducing to 0.70 brings it into the range with the smallest trade. Hard projection enforces exactly this rule. A smooth version can make it easier to differentiate through trading decisions, but may introduce small or substantial trades inside the range.
+
+Two classical quantities guide the policy: \emph{delta} is an estimate of how the contract value changes as the stock price changes; \emph{gamma} measures how quickly that delta changes. Both are computed from a reference pricing model. A wider band gives the policy more tolerance for not trading; the network learns when and by how much to modify this tolerance.
+
+\subsection{What the scores mean}
+We report the risk-adjusted premium: model-implied compensation the seller would need to balance exposure and trading costs under the chosen risk preference. The \emph{price spread} is the extra premium above a common zero-fee hedging reference, not the market bid--ask spread. Lower values indicate better performance on our objective. This does not imply lower risk on every metric or higher market profit. A policy that never trades can be favorable when fees are sufficiently large while still leaving the seller exposed to the option payoff.
+
+\section{Simulation and learning problem}
+\subsection{Simulated market, payoffs and profit/loss}
+Let $S_0=1$, volatility $\sigma=0.20$, drift and interest rate zero, nominal maturity $T=30/365$ years. Prices are normalized by the initial stock price. With consistent daily steps $\Delta t=1/365$, geometric Brownian motion is sampled using independent $\epsilon_i\sim\mathcal N(0,1)$:
+\begin{equation}
+S_{i+1}=S_i\exp\!\left(-\tfrac12\sigma^2\Delta t+\sigma\sqrt{\Delta t}\,\epsilon_i\right).
+\end{equation}
+The two payoffs, with $x^+=\max(x,0)$, are
+\begin{equation}
+ Z_{\mathrm{E}}=(S_N-1)^+,\qquad Z_{\mathrm{L}}=(\max_{0\leq i\leq N}S_i-1.03)^+.
+\end{equation}
+At step $i$ the model sees only current and past information, choosing holding $\delta_i$ for the next price increment. With cost rate $c$ and initial holding $\delta_{-1}=0$, terminal profit/loss (P\&L) before receiving the premium is
+\begin{equation}
+ X=-Z+\sum_{i=0}^{N-1}\delta_i(S_{i+1}-S_i)-\sum_{i=0}^{N-1}cS_i|\delta_i-\delta_{i-1}|.
+\label{eq:pnl}
+\end{equation}
+The first trade incurs a fee; no terminal liquidation fee is included. The final sum is the expense of adjusting the hedge. This market is simulated, not a historical dataset.
+
+\subsection{Training objective and evaluation}
+Exponential utility with risk-aversion coefficient $\lambda=1$ penalizes large losses strongly. On $B$ paths we minimize the negative utility:
+\begin{equation}
+ \mathcal L(\theta)=\E[e^{-X_\theta}],\qquad
+ \widehat{\mathcal L}=\frac{1}{B}\sum_{b=1}^B e^{-X_\theta^{(b)}}.
+\end{equation}
+Adding a premium to $X$ shifts the exponential objective multiplicatively. Setting it to make risk-adjusted value neutral yields $p=\log\mathcal L$ when the no-contract, no-trade reference has loss one. Utility is $-\mathcal L$. Each held-out repetition $r$ yields loss $\widehat L_r$; we average losses and log-premiums separately:
+\begin{equation}
+ \overline L=\frac{1}{R}\sum_{r=1}^R\widehat L_r,\quad
+ \bar p=\frac{1}{R}\sum_{r=1}^R\log\widehat L_r,\quad
+ s(c)=\bar p(c)-\bar p_{\Delta}(0).
+\end{equation}
+$\bar p_{\Delta}(0)$ is the zero-fee delta policy evaluation for the same option and seed. Small negative spreads near zero fee may result from sampling. Additional diagnostics quantify total turnover ($\sum_i|\delta_i-\delta_{i-1}|$), paid fees, trade frequency (fraction of decisions with change $>10^{-8}$, with $10^{-5}$ and $10^{-3}$ sensitivity thresholds), P\&L standard deviation and average loss among the worst 5\% of paths (empirical $\mathrm{CVaR}_{95}$). Turnover and fees are expenses or activity measures, not risk measures.
+
+\section{Neural policy architectures}
+\subsection{Features and network design}
+All learned methods use four hidden layers of 32 units with ReLU activation and a linear output layer in our shared reconstruction. The state vector is
+\begin{equation}
+ x_i=[\log(S_i/K), T-t_i,\sigma]\quad\text{or}\quad
+ [\log(S_i/K), T-t_i,\sigma,\log(M_i/K)],
+\end{equation}
+where $M_i=\max_{j\leq i}S_j$ is the running maximum for lookback calls. Black--Scholes reference sensitivities for European calls and continuous-monitoring lookback sensitivities are supplied deterministically. The latter differ from the paper's numerical Greek convention and the payoff is discretely monitored: a modeling approximation, not future-price leakage.
+
+\textbf{Feed-forward network (FFN).} Concatenate the previous holding with market features, predict a scalar residual $f_\theta$, and compute
+\begin{equation}
+ \delta_i=\Delta_i+\tanh(f_\theta([x_i,\delta_{i-1}])).
+\end{equation}
+Here tanh bounds a residual; it is not the band projection studied later. The FFN must learn whether to trade using a generic map. It has 3,361 trainable parameters for European calls and 3,393 for lookback calls.
+
+\textbf{NTBN.} Two outputs $a_i,b_i$ define offsets to a reference delta. Define $w_L=\RL(a_i)$ and $w_U=\RL(b_i)$ with negative slope 0.01. The bounds and action are
+\begin{equation}
+ \ell_i=\Delta_i-w_L,\quad u_i=\Delta_i+w_U,\quad
+ \delta_i=\min(\max(\delta_{i-1},\ell_i),u_i).
+\end{equation}
+If bounds cross, use their midpoint. The previous holding enters through the explicit projection, not as a network feature. The band net has 3,362 / 3,394 parameters; its principal difference is inductive bias, not capacity.
+
+\textbf{Analytical WW.} For small proportional fees, the WW approximation \cite{ww} gives a reference half-width from the gamma $\Gamma_i$:
+\begin{equation}
+ h_{\mathrm{WW},i}=\left(\frac{3cS_i\Gamma_i^2}{2\lambda}\right)^{1/3}.
+\end{equation}
+The analytical baseline projects into $[\Delta_i-h_{\mathrm{WW},i},\Delta_i+h_{\mathrm{WW},i}]$ without training. This formula also supplies a structural prior; it is an approximation, particularly for high fees and path-dependent payoffs.
+
+\subsection{Residual initialization and controlled designs}
+Our implementation of the 2026-inspired architecture retains the earlier depth, features and grid. For prior variants set $q_i=h_{\mathrm{WW},i}$; for no-prior variants set $q_i=0$. Band offsets are
+\begin{equation}
+ w_L=\RL(q_i+a_i),\qquad w_U=\RL(q_i+b_i).
+\end{equation}
+In all four factorial variants and Softplus, the final layer weights and bias start at zero; earlier layers use standard initialization. Thus prior methods begin at the WW band and no-prior methods at a zero-width band. Earlier-layer gradients can initially be zero until the final layer changes. Historical NTBN uses ordinary final-layer initialization and is not interchangeable with the zero-prior control. LeakyReLU admits signed widths, so ordering must be checked; positivity is not guaranteed.
+
+\begin{table}[H]\centering\small
+\caption{Controlled matrix: vary the initial prior and action map independently.}
+\begin{tabularx}{\linewidth}{lYYY}\toprule
+Method & Starting band & Projection & Role\\\midrule
+Zero-hard & Zero width & Hard & No-prior reference\\
+Zero-tanh & Zero width & Tanh & Isolate smooth map\\
+WW-hard & WW & Hard & Isolate analytical prior\\
+WW-tanh & WW & Tanh & 2026-inspired method\\
+WW-Softplus & WW & Normalized Softplus & Proposed extension\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Optimizing the unrolled policy}
+This is differentiable simulation, not supervised learning with labeled hedge ratios. Each epoch generates fresh paths, calculates the features and reference Greeks, unrolls the policy through all trading decisions, and evaluates Equation~\ref{eq:pnl}. Exponential-risk loss is backpropagated through the complete sequence, including dependence on previous holdings and cumulative fees. Adam updates the shared weights. Validation uses independent paths; fixed-budget final weights are evaluated, not a test-selected checkpoint. There are no actor--critic updates, labels, or real-world trades.
+
+\section{The differentiable projection}
+For fixed valid bounds $\ell<u$, let midpoint $m=(\ell+u)/2$, half-width $h=(u-\ell)/2$ and normalized input $z=(x-m)/h$, where $x$ is the preceding holding. The hard projection is
+\begin{equation}
+ P_H(x)=m+h\clip(z,-1,1).
+\end{equation}
+It is exactly the identity inside and constant outside. The tanh projection in the 2026 study \cite[Eq.~62 and App.~C]{arzel}, with $\beta=10$, instead uses
+\begin{equation}
+ P_T(x)=m+h\tanh(\beta z),\qquad
+ \frac{\partial P_T}{\partial x}=\beta\operatorname{sech}^2(\beta z).
+\end{equation}
+It gives a bounded holding but does not preserve the no-trade rule. The derivative at the center is $\beta$ and decays rapidly away from it. Increasing $\beta$ does \emph{not} recover the hard projection: for fixed nonzero $z$, $\tanh(\beta z)\to\operatorname{sgn}(z)$; at $z=0.5$ the limit is one rather than 0.5. In finite precision tanh may also saturate numerically.
+
+\subsection{Normalized Softplus projection}
+The hard clamp is $\clip(z,-1,1)=-1+(z+1)^+-(z-1)^+$. Replace each positive part by the smooth function $\spx(\beta v)/\beta$, where $\spx(t)=\log(1+e^t)$:
+\begin{equation}
+ \boxed{P_S(x)=m+h\left[-1+
+ \frac{\spx(\beta(z+1))-\spx(\beta(z-1))}{\beta}\right].}
+\label{eq:soft}
+\end{equation}
+For $\beta>0$, the local derivative is
+\begin{equation}
+ \frac{\partial P_S}{\partial x}=
+ \operatorname{sigmoid}(\beta(z+1))-\operatorname{sigmoid}(\beta(z-1)).
+\end{equation}
+The sigmoid is increasing, so the difference lies in $(0,1)$ in exact arithmetic. As $\beta\to\infty$, $\spx(\beta v)/\beta\to v^+$; thus Equation~\ref{eq:soft} converges to the hard projection at every $z$. The normalized output tends to $-1$ and $1$ at the two infinities; monotonicity implies it remains inside the band. Near the center its slope is approximately one. It does not preserve an exact nontrivial no-trade region at finite $\beta$; repeated steps can drift toward the center.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/clamp_geometry.pdf}
+\caption{Normalized maps and local derivatives at $\beta=10$. Shading denotes the valid no-trade range. Softplus closely follows hard projection while rounding its corners. Hard derivatives at the two boundaries are not defined.}
+\end{figure}
+
+\textbf{Numerical implementation.} Directly subtracting large Softplus values can lose precision. For $z\geq0$, using $\spx(t)=t+\spx(-t)$ gives the equivalent normalized form
+\[
+1+\{\spx(-\beta(z+1))-\spx(-\beta(z-1))\}/\beta .
+\]
+The implementation uses stable PyTorch Softplus, sign-conditioned branches and safe width for normalization. For $h\leq10^{-7}$, it uses a midpoint fallback to avoid division by nearly zero or inverted widths. Hard projection has its own crossed-band convention. The contribution is the use of this smooth approximation in hedging, not mathematical novelty of Softplus itself.
+
+\subsection{Gradient propagation through time}
+With fixed bands, $\delta_i=P(\delta_{i-1})$. A chain of $k$ steps has local Jacobian $\prod_{j=1}^k \partial P_j/\partial\delta_{j-1}$. Hard projection transmits unit gradients inside and blocks them outside; tanh may amplify around the center and attenuate when saturated. Softplus has bounded slope in exact arithmetic, but does not guarantee nonvanishing gradients along arbitrary trajectories. In the actual network, trainable boundaries and the cumulative loss also create gradient pathways. We therefore study both fixed-map behavior and global parameter gradient norms.
+
+\section{Experimental protocol}
+\subsection{Scope of the reproduction and newer comparison}
+The 2026 preprint also evaluates a bull call spread and stochastic-control solver. We use its architecture in the 2021-style environment, including a lookback extension, not a reproduction in its native year-long protocol. Numerical comparisons to its published pricing tables would be confounded by maturity, option set and architecture differences.
+
+\begin{table}[H]\centering\small
+\caption{Scope of the two studies and our common-environment experiment.}
+\begin{tabularx}{\linewidth}{p{29mm}YYY}\toprule
+& Imaki et al. (2021)&Arzel--Lehdili (2026)&This work\\\midrule
+Contracts & European, lookback & European, bull call spread & European, lookback\\
+Maturity & 30 days & 1 year & Nominal 30 days\\
+Hidden layers & $4\times32$ & $5\times32$ & $4\times32$\\
+Learning rate & 0.001 & 0.01 & 0.001; 0.01 sensitivity\\
+Benchmark & Analytical WW & Stochastic-control solver & WW, FFN, NTBN\\
+Uncertainty & Multiple seeds & No seed-wise error bars in reported comparison & 5 baseline, 3 modern seeds\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Time grid, data generation and seeds}
+A discrepancy was traced to the public notebook's integer conversion of $T/\Delta t$: floating-point arithmetic gives 29 grid entries; the first random increment is zero, leaving 28 effective random moves. We retain three explicit grids: \texttt{paper\_30} has 30 increments and consistent 30-day expiry, \texttt{consistent\_28} has 28 increments and 28-day expiry, and \texttt{legacy\_28} has 28 random moves but nominal 30-day drift and time-feature conventions. In legacy mode the random variance and deterministic log drift refer to different elapsed times. This is not a consistent 28-day GBM or a confirmed full-paper convention, but is used for all later matched comparisons.
+
+For seed $s$ and epoch $e$, training paths use seed $100000s+e$, validation uses $s+1000000+e$ and held-out evaluation begins with $s+2000000$. Evaluation repetitions draw sequentially from that generator. Matching the seed, option and cost supports comparing methods using common held-out streams. Common zero-fee premiums agree across methods; this alone does not prove bitwise equality of every path.
+
+\begin{table}[H]\centering\small
+\caption{Primary experimental schedule. Smoke, public notebook, convergence, appendix and pilot runs are excluded from these totals.}
+\begin{tabularx}{\linewidth}{p{30mm}YY}\toprule
+& Baseline sweep & Modern comparison\\\midrule
+Paths per epoch & 50,000 & 50,000\\
+Adam updates & 1,000 & 1,000\\
+Fees & Zero plus $c=\exp(k/4)$, $k=-40,\ldots,-20$ & $c=e^{-7.5},e^{-5}$ (\cLow{}, \cHigh{})\\
+Seeds & 42--46 & 42--44\\
+Methods & WW, FFN, NTBN & Five new variants at 0.001; three WW projections at 0.01 (European only)\\
+Final evaluation & 20 repetitions of 50,000 paths & Same\\
+Configurations & 660 (440 learned; 220 analytical) & 78 learned (60 default LR, 18 higher LR)\\\bottomrule
+\end{tabularx}
+\end{table}
+Validation occurs every ten epochs for convergence runs and at initialization and epoch 1,000 in full sweeps. The main runs used an NVIDIA RTX 5060 Laptop GPU (8 GB), Python 3.13.14, PyTorch 2.13.0+cu130 and CUDA runtime 13.0. The local-map diagnostics and small CPU pilot complement the GPU runs. A regression suite of 25 checks passed before the GPU experiments. Summed recorded runtimes of the main configurations are 15.37 hours, not wall-clock time because of concurrent jobs and differing system load.
+
+\section{Results: reproduction}
+\subsection{Public notebook}
+We cloned the public repository \cite{repo} at commit \texttt{c061a1a}, preserved the original checkout, and ran both payoffs and learned policies with 50,000 paths per epoch, 200 epochs, seed 42 and $c=0.001$. This retains the notebook's simplified lookback feature/reference choices; the independent reconstruction uses additional lookback information.
+
+\begin{table}[H]\centering\small
+\caption{Reproduced notebook results, separate from the independent benchmark.}
+\begin{tabular}{llrr}\toprule
+Contract & Model & Final training loss & Premium\\\midrule
+European & NTBN & 1.022702 & .02261209\\
+& FFN & 1.022943 & .02282535\\
+Lookback & NTBN & 1.018380 & .01835828\\
+& FFN & 1.018834 & .01869540\\\bottomrule
+\end{tabular}
+\end{table}
+NTBN's premiums are lower by 0.93\% and 1.80\% respectively. This establishes an operational reproduction, not exact agreement across all paper experiments.
+
+\Needspace{12\baselineskip}\subsection{Numerical agreement and financial audit}
+Both 28-movement grids produce zero-fee premiums close to the paper's figures, rather than uniquely identifying one convention.
+\begin{table}[H]\centering\small
+\caption{Zero-fee delta premiums. Errors are absolute relative differences from the published reference.}
+\begin{tabular}{lrrrr}\toprule
+Grid & European & Error & Lookback & Error\\\midrule
+Reference & .022101 & --- & .018053 & ---\\
+30 increments & .022883 & 3.536\% & .019362 & 7.250\%\\
+Consistent 28 & .022108 & .033\% & .018050 & .017\%\\
+Legacy 28 & .022109 & .037\% & .018068 & .081\%\\\bottomrule
+\end{tabular}
+\end{table}
+A selected 12-value comparison to Tables B2 and B4 of Imaki et al. (both fees, both contracts, three methods) reduces mean absolute relative premium error from 4.945\% with the 30-movement reconstruction to 1.846\% with legacy. Nine values are within 1\%. High-fee lookback deviations remain 3.784\% (NTBN), 4.572\% (FFN), and 11.430\% (WW). The selected runs are single-seed while the paper aggregates seeds; these figures describe agreement, not equivalence. Discrete monitoring, reference Greeks and grid conventions may contribute to the remaining gap (Table~\ref{tab:paper_compare}).
+\begin{table}[H]\centering\small
+\caption{Twelve selected published premiums and reconstructed estimates. V1: 30 increments; V2: legacy grid. Error is absolute relative difference of V2 from the paper.}
+\label{tab:paper_compare}
+\begin{tabular}{llrrrr}\toprule
+Contract / fee & Method & Paper & V1 & V2 & Error\\\midrule
+European / low & NTBN & .022457 & .023277 & .022466 & .038\%\\
+& FFN & .022543 & .023435 & .022597 & .239\%\\
+& WW & .022539 & .023351 & .022521 & .080\%\\
+European / high & NTBN & .022675 & .023549 & .022662 & .055\%\\
+& FFN & .023872 & .025218 & .023902 & .127\%\\
+& WW & .024859 & .026028 & .024667 & .772\%\\
+Lookback / low & NTBN & .018373 & .019689 & .018342 & .167\%\\
+& FFN & .018525 & .019858 & .018534 & .050\%\\
+& WW & .018547 & .019767 & .018392 & .838\%\\
+Lookback / high & NTBN & .019124 & .019805 & .018400 & 3.784\%\\
+& FFN & .021625 & .022656 & .020636 & 4.572\%\\
+& WW & .020775 & .019805 & .018400 & 11.430\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+\Needspace{20\baselineskip}\subsection{Convergence, band geometry and optimizer sensitivity}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/convergence.pdf}
+\caption{Seed-42 validation histories. Each panel is offset by the corresponding FFN's final validation loss and scaled by $10^4$. Values below zero indicate lower loss. Every tenth epoch is measured.}
+\end{figure}
+The first recorded NTBN epoch at or below the FFN's final validation loss is 70 and 90 for European low/high fees and 50 and 60 for lookback. The threshold remains satisfied at later sampled points. This is 91--95\% fewer steps relative to the fixed 1,000-step FFN budget, not an exact convergence or runtime speedup. The separate European band runs at $c=e^{-10}$ and $e^{-5}$ give mean learned widths 0.1955 and 1.8439 on the same moneyness slice, qualitatively reproducing band widening. At LR $10^{-4}$ NTBN performs worse than FFN at both selected European fees; at $10^{-2}$ it reaches the FFN threshold at 10 and 20 steps. The low-rate reversal is a departure from a blanket robustness claim.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{figures/bands.pdf}
+\caption{Reconstructed European no-trade boundaries, seed 42, with 15 days remaining and volatility 0.20. Shading is the learned band; dashed lines are the analytical WW boundaries. The same vertical scale emphasizes the change of width across fees.}
+\end{figure}
+\Needspace{18\baselineskip}\subsection{Five-seed full fee sweep}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/baseline_sweep.pdf}
+\caption{Mean price spread across five seeds versus proportional fee. Shading: one sample SD, not confidence intervals. Positive fees are plotted on a log scale; zero-fee results remain in the data.}
+\end{figure}
+Across positive fees, NTBN has lower spread than FFN in 210/210 matched option--fee--seed comparisons. Against WW it wins 178, loses 17 and ties 15. These are correlated grid outcomes, not 210 independent replications. NTBN learns zero turnover for every seed at fees of at least 0.1171\% (European) and 0.0912\% (lookback). At these fees the policy accepts unhedged payoff risk to avoid charges, explaining flattening of the price-spread curve. This should not be confused with higher tracking accuracy.
+
+\section{Results: modern methods and proposed extension}
+\subsection{Deterministic projection tests}
+Before full runs, fixed-band tests used 2,001 points in normalized range $[-2,2]$, including 999 strict-interior points. The example band $[0.20,0.70]$ demonstrates that Softplus changes holdings far less than tanh.
+\begin{table}[H]\centering\small
+\caption{Local diagnostics at $\beta=10$. Jacobians use fixed bounds, not whole-network gradients. Near-zero means absolute derivative $<10^{-3}$.}
+\begin{tabular}{lrrr}\toprule
+Metric & Hard & Tanh & Softplus\\\midrule
+Mean absolute error to hard & 0 & .05381 & .002055\\
+Mean interior holding change & 0 & .10778 & .002041\\
+Median interior derivative & 1 & .001816 & .9933\\
+Maximum local derivative & 1 & 10 & .9999\\
+Interior near-zero derivative & 0\% & 47.05\% & 0\%\\
+Median absolute 28-step Jacobian & 1 & $\sim10^{-195}$ & .8413\\\bottomrule
+\end{tabular}
+\end{table}
+Mean interior change is 98.1\% lower than tanh. The repeated-step diagnostic illustrates saturation with fixed bounds; it does not predict all parameter gradients. A small CPU pilot (2,048 paths, 100 epochs, 3 evaluation repetitions, seed 42) motivated the separate full-scale experiments.
+
+\subsection{Matched eight-method comparison}
+At LR .001 we compare five new variants against the original three using identical three seed labels, two fees and two contracts (96 rows, including 36 baseline rows). Table~\ref{tab:match} scales the price spread by $10^4$, not percentages or total premiums.
+\begin{table}[H]\centering\small
+\caption{Mean $\pm$ sample SD of price spread ($\times10^4$), three matched seeds. Lower is better on the financial objective.}
+\label{tab:match}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{2}{c}{European}&\multicolumn{2}{c}{Lookback}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & \cLow{} & \cHigh{} & \cLow{} & \cHigh{}\\\midrule
+Analytical WW & 4.035 $\pm$ 0.112 & 25.446 $\pm$ 0.307 & 3.089 $\pm$ 0.177 & 3.132 $\pm$ 0.406 \\
+FFN & 4.538 $\pm$ 0.435 & 16.677 $\pm$ 1.871 & 4.185 $\pm$ 0.661 & 31.520 $\pm$ 7.833 \\
+NTBN & 3.425 $\pm$ 0.204 & 5.335 $\pm$ 0.488 & 2.541 $\pm$ 0.251 & 3.132 $\pm$ 0.406 \\
+Zero-hard & 3.429 $\pm$ 0.171 & 5.335 $\pm$ 0.488 & 2.552 $\pm$ 0.231 & 3.132 $\pm$ 0.406 \\
+Zero-tanh & 9.553 $\pm$ 1.485 & 49.843 $\pm$ 45.915 & 12.713 $\pm$ 0.891 & 154.797 $\pm$ 6.362 \\
+WW-hard & 3.242 $\pm$ 0.180 & 5.335 $\pm$ 0.488 & 2.461 $\pm$ 0.244 & 3.132 $\pm$ 0.406 \\
+WW-tanh & 11.696 $\pm$ 0.993 & 158.124 $\pm$ 17.413 & 13.350 $\pm$ 2.127 & 101.314 $\pm$ 33.402 \\
+WW-Softplus & 3.289 $\pm$ 0.183 & 5.369 $\pm$ 0.486 & 2.552 $\pm$ 0.246 & 3.146 $\pm$ 0.406 \\
+\bottomrule
+\end{tabular}
+\end{table}
+WW-Softplus reduces mean spread versus WW-tanh by 71.88\% and 96.60\% (European) and 80.88\% and 96.89\% (lookback) at the respective low/high fees. It wins all 12 paired loss and spread comparisons against tanh. However, WW-hard outperforms Softplus in all 12. Softplus mean spreads are 1.47\%, 0.65\%, 3.70\% and 0.45\% higher than WW-hard across the four settings; this is not evidence of formal equivalence. Against historical NTBN, Softplus wins three pairs and loses nine. The achievement is improvement over tanh in the common environment, not universal superiority.
+
+\subsection{Factorial ablation: prior versus projection}
+The four zero-initialized residual variants change one factor at a time. Adding WW at low fees improves hard-clamp mean spread 5.45\% (European) and 3.55\% (lookback); at high fees both hard variants tie. With tanh, the prior raises spread 22.43\% and 217.24\% (European low/high), raises it 5.01\% (lookback low) and reduces it 34.55\% (lookback high). These are changes of condition means relative to no-prior variants. In both prior conditions, hard projection improves spread relative to tanh in every contract--fee setting. Initialization by a good reference band does not guarantee a good action map; projection choice has a larger measured economic effect here than prior inclusion.
+
+\subsection{Turnover, fees and actual risk}
+\begin{table}[H]\centering\small
+\caption{Mean turnover and decision frequency, LR .001, three seeds. Frequency counts position changes $>10^{-8}$. High-fee columns include actual mean transaction fees.}
+\begin{tabular}{llrrrr}\toprule
+&&\multicolumn{2}{c}{Low fee (\cLow{})}&\multicolumn{2}{c}{High fee (\cHigh{})}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Option & Projection & Turnover & Frequency & Turnover & Fee paid\\\midrule
+European & WW-hard & .340 & 14.24\% & 0 & 0\\
+& WW-tanh & 1.994 & $\sim$100\% & 2.269 & .01538\\
+& WW-Softplus & .358 & $\sim$100\% & .000547 & .00000368\\
+Lookback & WW-hard & .188 & 10.93\% & 0 & 0\\
+& WW-tanh & 2.316 & $\sim$100\% & 1.447 & .009861\\
+& WW-Softplus & .187 & $\sim$100\% & .000206 & .00000143\\\bottomrule
+\end{tabular}
+\end{table}
+Softplus makes frequent tiny trades; frequency alone would misleadingly describe it as a poor hedge. At low fees its total turnover is close to WW-hard despite almost 100\% frequency. At high fees it incurs very small residual trades, with zero observed decisions above a 0.001-share threshold; hard projection trades exactly zero. Tanh has higher turnover and expense, but can reduce payoff exposure. At the European low fee, tanh has smaller mean P\&L SD (.01004 versus .01725) and mean worst-5\% loss (.04156 versus .06699) than Softplus. More frequent adjustments can reduce risk at a cost unfavorable to the exponential-risk objective. This illustrates why trade frequency, fees, utility and risk should be interpreted together.
+
+\subsection{Global gradients and degeneracy}
+At high fees, the mean numbers of epochs with global parameter gradient norm below $10^{-8}$ for WW-hard are 946.3 (European LR .001), 991.7 (European LR .01), and 999.0 (lookback LR .001) out of 1,000. For Softplus each corresponding mean is zero. This supports continued gradient activity, not necessarily better learning: a hard policy can correctly stop trading. Tanh also has zero near-zero-gradient epochs in the available diagnostic cases despite local saturation; changing learned boundaries supply other gradient pathways.
+
+At European high fee and LR .01, two of three tanh seeds have degenerate-band fraction one, with signed mean half-widths $-0.612$ and $-0.516$. These are measured before the midpoint fallback, not negative executed physical bands; the third seed has a valid positive-width band. No degenerate states were recorded for hard or Softplus in the corresponding observed full-scale diagnostic runs, but their signed architecture offers no general positivity guarantee.
+
+\subsection{Learning-rate sensitivity}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/learning_rate.pdf}
+\caption{European learning-rate comparison, three matched seeds per combination. Error bars show one sample SD.}
+\end{figure}
+At LR .01, tanh improves substantially over the default rate. Softplus still reduces its mean spread by 63.98\% at low fee and 79.15\% at high fee, winning all six paired runs. Across both tested rates there are 18/18 descriptive wins against tanh. Relative to hard at .01, Softplus's mean spread is 3.41\% lower at low fee (three wins) and 0.31\% higher at high fee (three losses). Its own mean spread changes by +0.16\% and $-0.34\%$ from .001 to .01. This supports consistency over two tested rates, not arbitrary learning-rate insensitivity or faster training.
+
+\section{Statistical interpretation and reproducibility}
+\subsection{Uncertainty and paired comparisons}
+Sample SD measures variability across seed labels, not all market uncertainty. Because seeds are reused across costs and options, individual grid pairs are correlated. Average the raw spread benefit (reference minus candidate) equally over the conditions within a seed, then apply an exact two-sided sign test over those seed summaries. Baseline NTBN versus FFN gives five positive seed summaries out of five (mean benefit about .000367; $p=0.0625$). At LR .001, Softplus versus tanh gives three positive out of three (mean benefit about .006753; $p=0.25$). Such sample sizes cannot establish conventional 5\% significance with the two-sided sign test even when every configuration favors one method. No multiple-comparison correction or formal equivalence test was applied. The findings are directional empirical evidence within the simulator.
+
+\subsection{Evidence verification}
+The archive manifest contains 2,567 entries; the submission retains 2,243 verified entries, omitting 324 redundant per-sweep PNGs. Structural checks matched 738 rows to per-run JSON, 518 canonical histories (1,001 entries including initialization), 518 primary weight files, 78 gradient histories and 48 recomputed diagnostic flags. ZIP storage integrity and finite values were checked in 575 model archives (1,941,518 finite float32 values; 571 storage-length checks). Eighteen source-hash entries were checked. No weights were deserialized through PyTorch during this structural audit, so this is not an independent rerun of GPU inference/training. Duplicate earlier and enhanced diagnostic WW-hard rows were reconciled, not counted twice. Missing optional diagnostics remain missing.
+
+\begin{table}[H]\centering\small
+\caption{Reproducibility map, paths relative to submission root.}
+\begin{tabularx}{\linewidth}{p{48mm}Y}\toprule
+Artifact & Purpose\\\midrule
+\texttt{original/} & Preserved public notebook and utilities\\
+\texttt{reproduction/} & Independent paper reconstruction and grid audit\\
+\texttt{modern/} & Newer architecture, controls and Softplus implementation\\
+\texttt{experiments/}\newline\texttt{clamp\_ablation/} & Fixed-map, gradient and pilot results\\
+\texttt{results/} & Per-run configurations, histories, weights, summaries\\
+\texttt{analysis/tables/} & Consolidated results, paired statistics and factor contrasts\\
+\texttt{audit/} & Manifest checks and verification report\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion and limitations}
+\textbf{Reproduction.} The complete two-option public notebook, a 22-fee-level five-seed reconstruction, selected convergence settings, band geometry and learning-rate ablations were executed. The direction supports NTBN's inductive bias. Exact paper replication is not claimed: the grid convention is inferred, reference lookback Greeks are approximations, high-fee lookback errors persist and the weakest learning-rate setting reverses the reported advantage.
+
+\textbf{Extension.} We decompose the recent method's two structural changes, apply its prior to a path-dependent contract and investigate its action map mathematically and empirically. Softplus is a closer smoothing of clipping and substantially decreases the tanh version's cost disadvantage. The hard clamp often remains the stronger economic baseline. Neither smoothness nor adding an analytical prior guarantees better performance.
+
+\textbf{Open questions.} The modern experiments use three seeds and two positive fees, not the entire grid. We do not reproduce the recent paper's native environment, QVI solver or bull-spread experiments. There is no real-market backtest, stochastic volatility, liquidity/slippage stress or external validation. More seeds, a full beta and LR sweep, positive bandwidth parameterization and alternative market dynamics would test generalization. Evaluating economic outcomes at matched realized risk and matching compute budgets could strengthen claims about the trade-off between cost, risk and learning.
+
+\section{Conclusion}
+The original NTBN's advantage over a generic FFN is reproduced directionally across both payoffs and the full fee grid. In the controlled recent-method comparison, the action map can dominate the effect of an analytical starting band. Applying normalized Softplus preserves the shape of hard projection far better than tanh while allowing smooth derivatives. Its spread improves on the tanh method across the tested settings, including the higher learning rate. Nonetheless, hard projection stays competitive and usually leads economically, avoiding all trading at sufficiently high fees. The important finding is the trade-off among architectural bias, gradient behavior and the expense of trading, not a universally superior hedger.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{buehler} H. Buehler, L. Gonon, J. Teichmann, and B. Wood. Deep hedging. \emph{Quantitative Finance}, 19(8):1271--1291, 2019. \href{https://arxiv.org/abs/1802.03042}{arXiv:1802.03042}.
+\bibitem{imaki} S. Imaki, K. Imajo, K. Ito, K. Minami, and K. Nakagawa. No-Transaction Band Network: A Neural Network Architecture for Efficient Deep Hedging. arXiv preprint, 2 March 2021 (subsequently published in \emph{Quantitative Finance}). \href{https://arxiv.org/abs/2103.01775}{arXiv:2103.01775}.
+\bibitem{arzel} J. Arzel and N. Lehdili. Bridging Stochastic Control and Deep Hedging: Structural Priors for No-Transaction Band Networks. arXiv preprint, 31 March 2026. \href{https://arxiv.org/abs/2603.29994}{arXiv:2603.29994}; \href{https://arxiv.org/html/2603.29994v1}{version 1 full text}.
+\bibitem{ww} A. E. Whalley and P. Wilmott. An asymptotic analysis of an optimal hedging model for option pricing with transaction costs. \emph{Mathematical Finance}, 7(3):307--324, 1997.
+\bibitem{repo} Preferred Networks Research. NoTransactionBandNetwork, public repository accompanying Imaki et al. Commit \texttt{c061a1a673a82d63278ba6a3a4bf869a615a6c48}. \href{https://github.com/pfnet-research/NoTransactionBandNetwork}{github.com/pfnet-research/NoTransactionBandNetwork}.
+\end{thebibliography}
+\end{document}

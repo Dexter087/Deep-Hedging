@@ -1,0 +1,16 @@
+{
+  "env": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cpu",
+    "cuda_available": false,
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.0",
+    "numpy": "2.4.6"
+  },
+  "sha256": {
+    "modern/modern_clamp_ablation.py": "20bb45fc8135b9baf06a57ffd470606da2e87e799cf891e1b0d724249dc1b5d7",
+    "experiments/clamp_ablation/clamp_functions.py": "8bba29fb7f7c0c8ebc8e0e34ba9d18785b8005611d749534e9f9de61b00811a5",
+    "reproduction/paper_reproduction_v2.py": "5db6097f99c4b7a0b7a1fefb49e4c66dac0680bd13f9927ec49d7706b2963297",
+    "modern/modern_comparison.py": "254fe2c1fc36be8f4e31c59898a35f352ea2913adb9007e0e15db27a7e9f07a9"
+  }
+}

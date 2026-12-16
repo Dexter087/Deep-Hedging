@@ -1,0 +1,22 @@
+{
+  "option": "lookback",
+  "method": "FFN",
+  "cost": 9.61116520613947e-05,
+  "seed": 45,
+  "lr": 0.001,
+  "epochs": 1000,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 1000,
+  "grid": "legacy_28",
+  "test_loss": 1.0183506429195404,
+  "utility": -1.0183506429195404,
+  "premium": 0.01818430108414907,
+  "mean_turnover": 1.3465986669063568,
+  "mean_transaction_cost": 0.00013159005029592664,
+  "no_trade_fraction": 0.0,
+  "zero_cost_delta_premium": 0.018066665365740878,
+  "price_spread": 0.00011763571840819192,
+  "runtime_seconds": 45.58313569999882,
+  "peak_allocated_mib": 845.9697265625
+}

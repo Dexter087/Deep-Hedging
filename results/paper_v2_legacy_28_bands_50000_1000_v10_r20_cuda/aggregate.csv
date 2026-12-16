@@ -1,0 +1,4 @@
+,,,,utility,utility,utility,premium,premium,premium,price_spread,price_spread,price_spread
+,,,,mean,std,count,mean,std,count,mean,std,count
+option,cost,method,lr,,,,,,,,,
+european,4.53999297625e-05,NTBN,0.001,-1.0224167585372925,,1,0.02216919542749063,,1,6.004233339582804e-05,,1

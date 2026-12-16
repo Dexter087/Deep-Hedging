@@ -1,0 +1,18 @@
+{
+  "option": "european",
+  "method": "WW",
+  "cost": 0.0005530843701478336,
+  "seed": 42,
+  "lr": 0.001,
+  "epochs": 0,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 10,
+  "test_loss": 1.0236261487007141,
+  "utility": -1.0236261487007141,
+  "premium": 0.023351368801250376,
+  "zero_cost_delta_premium": 0.022882599543815288,
+  "price_spread": 0.00046876925743508796,
+  "runtime_seconds": 2.969129499997507,
+  "peak_allocated_mib": 133.39794921875
+}

@@ -1,0 +1,22 @@
+{
+  "option": "european",
+  "method": "NTBN",
+  "cost": 0.00033546262790251185,
+  "seed": 42,
+  "lr": 0.001,
+  "epochs": 1000,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 1000,
+  "grid": "legacy_28",
+  "test_loss": 1.0226161777973175,
+  "utility": -1.0226161777973175,
+  "premium": 0.022364221009008624,
+  "mean_turnover": 0.48314167857170104,
+  "mean_transaction_cost": 0.00016485111773363316,
+  "no_trade_fraction": 0.0,
+  "zero_cost_delta_premium": 0.0221091530940948,
+  "price_spread": 0.00025506791491382297,
+  "runtime_seconds": 46.350217499999985,
+  "peak_allocated_mib": 840.6025390625
+}

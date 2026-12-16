@@ -1,0 +1,11 @@
+{
+  "paths": 50000,
+  "epochs": 1000,
+  "eval_reps": 20,
+  "val_every": 10,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "implementation": "paper_v2",
+  "grid": "legacy_28"
+}

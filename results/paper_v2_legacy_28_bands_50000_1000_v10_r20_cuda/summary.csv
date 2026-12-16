@@ -1,0 +1,2 @@
+option,method,cost,seed,lr,epochs,paths,evaluation_repetitions,validation_interval,grid,test_loss,utility,premium,mean_turnover,mean_transaction_cost,no_trade_fraction,zero_cost_delta_premium,price_spread,runtime_seconds,peak_allocated_mib
+european,NTBN,4.53999297625e-05,42,0.001,1000,50000,20,10,legacy_28,1.0224167585372925,-1.0224167585372925,0.02216919542749063,0.9794357299804688,4.452057764865458e-05,0.0,0.0221091530940948,6.004233339582804e-05,68.21372149999661,840.6025390625

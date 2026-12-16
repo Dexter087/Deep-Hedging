@@ -1,0 +1,10 @@
+{
+  "paths": 1000,
+  "epochs": 2,
+  "eval_reps": 2,
+  "val_every": 10,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "implementation": "paper_v1"
+}

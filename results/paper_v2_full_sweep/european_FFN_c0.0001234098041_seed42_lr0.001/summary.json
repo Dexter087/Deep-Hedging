@@ -1,0 +1,22 @@
+{
+  "option": "european",
+  "method": "FFN",
+  "cost": 0.00012340980408667956,
+  "seed": 42,
+  "lr": 0.001,
+  "epochs": 1000,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 1000,
+  "grid": "legacy_28",
+  "test_loss": 1.0225321352481842,
+  "utility": -1.0225321352481842,
+  "premium": 0.022282035914975566,
+  "mean_turnover": 1.175390934944153,
+  "mean_transaction_cost": 0.0001447294074750971,
+  "no_trade_fraction": 0.0,
+  "zero_cost_delta_premium": 0.0221091530940948,
+  "price_spread": 0.00017288282088076534,
+  "runtime_seconds": 31.7065166000001,
+  "peak_allocated_mib": 834.90576171875
+}

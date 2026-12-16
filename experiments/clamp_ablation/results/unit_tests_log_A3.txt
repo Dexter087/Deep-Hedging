@@ -1,0 +1,32 @@
+test_hard_equals_base_clamp_band (test_clamps.TestAgainstOriginalCode.test_hard_equals_base_clamp_band) ... ok
+test_tanh_equals_modern_band_forward (test_clamps.TestAgainstOriginalCode.test_tanh_equals_modern_band_forward) ... ok
+test_autograd_matches_analytic_dfdx (test_clamps.TestGradients.test_autograd_matches_analytic_dfdx) ... ok
+test_bound_gradients_match_finite_differences (test_clamps.TestGradients.test_bound_gradients_match_finite_differences) ... ok
+test_float32_batched_gradients_finite (test_clamps.TestGradients.test_float32_batched_gradients_finite) ... ok
+test_gradients_flow_to_all_inputs (test_clamps.TestGradients.test_gradients_flow_to_all_inputs)
+Nothing is detached: an ordered interior point gives gradients to x, lo and hi. ... ok
+test_softplus_derivative_in_unit_interval (test_clamps.TestGradients.test_softplus_derivative_in_unit_interval) ... ok
+test_tanh_derivative_at_centre_equals_beta (test_clamps.TestGradients.test_tanh_derivative_at_centre_equals_beta) ... ok
+test_broadcasting_and_dtype (test_clamps.TestValues.test_broadcasting_and_dtype) ... ok
+test_hard_identity_inside_and_saturation_outside (test_clamps.TestValues.test_hard_identity_inside_and_saturation_outside) ... ok
+test_invalid_beta (test_clamps.TestValues.test_invalid_beta) ... ok
+test_midpoint_fallbacks (test_clamps.TestValues.test_midpoint_fallbacks) ... ok
+test_midpoint_is_fixed_point (test_clamps.TestValues.test_midpoint_is_fixed_point) ... ok
+test_smooth_outputs_inside_ordered_bounds (test_clamps.TestValues.test_smooth_outputs_inside_ordered_bounds) ... ok
+test_softplus_converges_to_hard (test_clamps.TestValues.test_softplus_converges_to_hard) ... ok
+test_identical_initial_parameters_prior_and_bounds (test_regression.TestMatchedWWVariants.test_identical_initial_parameters_prior_and_bounds) ... ok
+test_same_beta_reaches_both_smooth_clamps (test_regression.TestMatchedWWVariants.test_same_beta_reaches_both_smooth_clamps) ... ok
+test_finite_forward_backward_on_real_market (test_regression.TestSoftplusVariant.test_finite_forward_backward_on_real_market) ... ok
+test_forward_uses_softplus_clamp (test_regression.TestSoftplusVariant.test_forward_uses_softplus_clamp) ... ok
+test_one_training_step_finite_for_all_ww_variants (test_regression.TestSoftplusVariant.test_one_training_step_finite_for_all_ww_variants) ... ok
+test_zero_cost_initial_band_is_degenerate_and_returns_delta (test_regression.TestSoftplusVariant.test_zero_cost_initial_band_is_degenerate_and_returns_delta)
+cost 0 + zero residual: widths are 0, so every clamp returns delta (midpoint fallback). ... ok
+test_band_outputs_loss_and_gradients_identical (test_regression.TestUnchangedModelsMatchOriginal.test_band_outputs_loss_and_gradients_identical) ... ok
+test_evaluate_original_keys_identical_values (test_regression.TestUnchangedModelsMatchOriginal.test_evaluate_original_keys_identical_values) ... ok
+test_ffn_and_ntbn_dispatch_unchanged (test_regression.TestUnchangedModelsMatchOriginal.test_ffn_and_ntbn_dispatch_unchanged) ... ok
+test_pnl_stats_original_outputs_identical (test_regression.TestUnchangedModelsMatchOriginal.test_pnl_stats_original_outputs_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 13.429s
+
+OK

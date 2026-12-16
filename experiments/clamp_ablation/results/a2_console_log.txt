@@ -1,0 +1,47 @@
+Environment: {'python': '3.13.18', 'torch': '2.14.1+cpu'}
+
+df/dx w.r.t. previous hedge, band [0.2, 0.7], float64:
+function      beta  max_abs_autograd_error  median_interior_abs_dfdx  max_interior_abs_dfdx  frac_interior_abs_dfdx_lt_1e-3  frac_interior_abs_dfdx_gt_1  frac_outside_abs_dfdx_lt_1e-3
+    hard       NaN               0.000e+00                 1.000e+00              1.000e+00                       0.000e+00                    0.000e+00                      1.000e+00
+    tanh 1.000e+00               1.110e-16                 7.864e-01              1.000e+00                       0.000e+00                    0.000e+00                      0.000e+00
+    tanh 2.000e+00               2.220e-16                 8.399e-01              2.000e+00                       0.000e+00                    4.414e-01                      0.000e+00
+    tanh 5.000e+00               1.221e-15                 1.330e-01              5.000e+00                       8.008e-03                    2.893e-01                      1.000e+00
+    tanh 1.000e+01               1.776e-15                 1.816e-03              1.000e+01                       4.705e-01                    1.812e-01                      1.000e+00
+    tanh 2.000e+01               1.776e-15                 1.649e-07              2.000e+01                       7.167e-01                    1.091e-01                      1.000e+00
+    tanh 5.000e+01               7.105e-15                 0.000e+00              5.000e+01                       8.769e-01                    5.305e-02                      1.000e+00
+softplus 1.000e+00               2.776e-16                 4.400e-01              4.621e-01                       0.000e+00                    0.000e+00                      0.000e+00
+softplus 2.000e+00               2.776e-16                 6.836e-01              7.616e-01                       0.000e+00                    0.000e+00                      0.000e+00
+softplus 5.000e+00               3.331e-16                 9.236e-01              9.866e-01                       0.000e+00                    0.000e+00                      0.000e+00
+softplus 1.000e+01               3.331e-16                 9.933e-01              9.999e-01                       0.000e+00                    0.000e+00                      3.097e-01
+softplus 2.000e+01               3.331e-16                 1.000e+00              1.000e+00                       0.000e+00                    0.000e+00                      6.553e-01
+softplus 5.000e+01               2.061e-09                 1.000e+00              1.000e+00                       0.000e+00                    0.000e+00                      8.611e-01
+
+Gradient through 28 repeated clamps, fixed band [-1, 1]:
+function      beta  median_abs_dzT_dz0  min_abs_dzT_dz0  max_abs_dzT_dz0  frac_lt_1e-3  frac_gt_10
+    hard       NaN           1.000e+00        1.000e+00        1.000e+00     0.000e+00   0.000e+00
+    tanh 1.000e+00           7.173e-02        1.009e-02        1.000e+00     0.000e+00   0.000e+00
+    tanh 2.000e+00           2.040e-21        1.283e-22        2.684e+08     9.995e-01   5.003e-04
+    tanh 5.000e+00           1.147e-83        6.923e-86        4.580e+04     9.995e-01   5.003e-04
+    tanh 1.000e+01          9.919e-195       4.586e-199        1.079e-62     1.000e+00   0.000e+00
+    tanh 2.000e+01           0.000e+00        0.000e+00        0.000e+00     1.000e+00   0.000e+00
+    tanh 5.000e+01           0.000e+00        0.000e+00        0.000e+00     1.000e+00   0.000e+00
+softplus 1.000e+00           3.856e-10        3.228e-10        4.103e-10     1.000e+00   0.000e+00
+softplus 2.000e+00           3.836e-04        2.052e-04        4.878e-04     1.000e+00   0.000e+00
+softplus 5.000e+00           2.906e-01        3.378e-02        6.857e-01     0.000e+00   0.000e+00
+softplus 1.000e+01           8.413e-01        3.482e-02        9.975e-01     0.000e+00   0.000e+00
+softplus 2.000e+01           9.987e-01        3.515e-02        1.000e+00     0.000e+00   0.000e+00
+softplus 5.000e+01           1.000e+00        3.619e-02        1.000e+00     0.000e+00   0.000e+00
+
+Boundary derivatives (d/dlo, d/dhi) vs finite differences: 117 cases, max error 8.40e-08
+
+Required checks:
+  [PASS] autograd df/dx equals analytical formula (float64, max error <= 1e-8)
+  [PASS] autograd df/dx close to analytical formula (float32, max error <= 1e-4)
+  [PASS] all gradients finite (float64 and float32)
+  [PASS] hard clamp: df/dx = 1 inside and 0 outside (away from kinks)
+  [PASS] softplus: 0 <= df/dx <= 1 everywhere (rounding tolerance 1e-12 float64, 1e-6 float32)
+  [PASS] d/dlo and d/dhi: autograd equals central finite differences (<= 1e-6)
+  [PASS] repeated-application gradients finite
+
+Saved results/gradient_metrics.csv, boundary_gradient_checks.csv, repeated_jacobian_metrics.csv
+Saved figures/derivative_beta10.png, derivative_beta_sweep.png, repeated_jacobian.png

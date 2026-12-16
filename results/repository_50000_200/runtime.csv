@@ -1,0 +1,2 @@
+execution_seconds,peak_allocated_mib,peak_reserved_mib,gpu,torch,cuda
+374.2173683999972,2300.75,2534.0,NVIDIA GeForce RTX 5060 Laptop GPU,2.13.0+cu130,13.0

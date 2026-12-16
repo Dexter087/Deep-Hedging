@@ -1,0 +1,8 @@
+# Install a compatible CPU or CUDA PyTorch build first, then these packages.
+numpy
+pandas
+matplotlib
+scipy
+tqdm
+seaborn
+jupyterlab

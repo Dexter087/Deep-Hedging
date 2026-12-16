@@ -1,0 +1,12 @@
+{
+  "paths": 50000,
+  "epochs": 1000,
+  "eval_reps": 20,
+  "val_every": 1000,
+  "device": "cuda",
+  "grid": "legacy_28",
+  "lr": 0.001,
+  "beta": 10.0,
+  "version": "modern_v1",
+  "torch": "2.13.0+cu130"
+}

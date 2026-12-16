@@ -1,0 +1,12 @@
+{
+  "total_rows": 738,
+  "baseline_rows": 660,
+  "modern_rows": 78,
+  "trained_rows": 518,
+  "analytic_rows": 220,
+  "matched_rows": 96,
+  "learning_rate_rows": 36,
+  "recorded_runtime_hours": 15.367792627833325,
+  "checks": "expected grids, seed sets, methods, LR, epochs, path counts, evaluation repetitions, unique keys, finite present numeric columns, spread identity, baseline utility identity, common zero-cost reference",
+  "caveats": "CSV metadata checks only. Missing optional diagnostic fields are NA; source snapshots do not prove current checkpoints or full path identity. Prior archived experiments are excluded from counts."
+}

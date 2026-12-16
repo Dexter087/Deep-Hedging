@@ -1,0 +1,28 @@
+# Local environments and caches
+.venv/
+venv/
+deep_hedging_env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+# New runs, temporary outputs, and optimizer checkpoints
+reruns/
+checkpoints/
+*.ckpt
+*.tmp
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# LaTeX build outputs
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+# Archived .pth weights, CSVs and figures are intentionally tracked.

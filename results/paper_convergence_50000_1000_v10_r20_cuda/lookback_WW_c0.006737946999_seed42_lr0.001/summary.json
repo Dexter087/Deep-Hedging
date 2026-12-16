@@ -1,0 +1,18 @@
+{
+  "option": "lookback",
+  "method": "WW",
+  "cost": 0.006737946999085467,
+  "seed": 42,
+  "lr": 0.001,
+  "epochs": 0,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 10,
+  "test_loss": 1.0200020909309386,
+  "utility": -1.0200020909309386,
+  "premium": 0.019804667310712218,
+  "zero_cost_delta_premium": 0.01936175207991142,
+  "price_spread": 0.0004429152308007972,
+  "runtime_seconds": 0.27153120000002673,
+  "peak_allocated_mib": 220.0078125
+}

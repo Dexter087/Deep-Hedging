@@ -1,0 +1,97 @@
+case,function,dtype,passed,detail
+lo == hi returns midpoint,tanh,float64,True,"[0.5, 0.5, 0.5, 0.5]"
+lo == hi returns midpoint,softplus,float64,True,"[0.5, 0.5, 0.5, 0.5]"
+lo == hi returns the common bound,hard,float64,True,"[0.5, 0.5, 0.5, 0.5]"
+lo > hi returns midpoint,hard,float64,True,"[0.5, 0.5, 0.5, 0.5]"
+lo > hi returns midpoint,tanh,float64,True,"[0.5, 0.5, 0.5, 0.5]"
+lo > hi returns midpoint,softplus,float64,True,"[0.5, 0.5, 0.5, 0.5]"
+h <= 1e-7 returns midpoint,tanh,float64,True,"[0.5000000499999999, 0.5000000499999999, 0.5000000499999999, 0.5000000499999999]"
+h <= 1e-7 returns midpoint,softplus,float64,True,"[0.5000000499999999, 0.5000000499999999, 0.5000000499999999, 0.5000000499999999]"
+"broadcast (5,1) x (1,3) equals elementwise loop",hard,float64,True,"shape=(5, 3)"
+"broadcast (5,1) x (1,3) equals elementwise loop",tanh,float64,True,"shape=(5, 3)"
+"broadcast (5,1) x (1,3) equals elementwise loop",softplus,float64,True,"shape=(5, 3)"
+|z|=10000 finite and saturates to bounds,hard beta=1,float64,True,"[0.2, 0.7]"
+|z|=10000 finite and saturates to bounds,tanh beta=1,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,tanh beta=2,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,tanh beta=5,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,tanh beta=10,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,tanh beta=20,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,tanh beta=50,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,softplus beta=1,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,softplus beta=2,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,softplus beta=5,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,softplus beta=10,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,softplus beta=20,float64,True,"[0.19999999999999998, 0.7]"
+|z|=10000 finite and saturates to bounds,softplus beta=50,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,hard beta=1,float64,True,"[0.2, 0.7]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=1,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=2,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=5,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=10,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=20,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=50,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=1,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=2,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=5,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=10,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=20,float64,True,"[0.19999999999999998, 0.7]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=50,float64,True,"[0.19999999999999998, 0.7]"
+beta=0.0 rejected,tanh,float64,True,
+beta=0.0 rejected,softplus,float64,True,
+beta=-1.0 rejected,tanh,float64,True,
+beta=-1.0 rejected,softplus,float64,True,
+beta=nan rejected,tanh,float64,True,
+beta=nan rejected,softplus,float64,True,
+beta=inf rejected,tanh,float64,True,
+beta=inf rejected,softplus,float64,True,
+output dtype equals input dtype,hard,float64,True,torch.float64
+output dtype equals input dtype,tanh,float64,True,torch.float64
+output dtype equals input dtype,softplus,float64,True,torch.float64
+lo == hi returns midpoint,tanh,float32,True,"[0.5, 0.5, 0.5, 0.5]"
+lo == hi returns midpoint,softplus,float32,True,"[0.5, 0.5, 0.5, 0.5]"
+lo == hi returns the common bound,hard,float32,True,"[0.5, 0.5, 0.5, 0.5]"
+lo > hi returns midpoint,hard,float32,True,"[0.5, 0.5, 0.5, 0.5]"
+lo > hi returns midpoint,tanh,float32,True,"[0.5, 0.5, 0.5, 0.5]"
+lo > hi returns midpoint,softplus,float32,True,"[0.5, 0.5, 0.5, 0.5]"
+h <= 1e-7 returns midpoint,tanh,float32,True,"[0.5000000596046448, 0.5000000596046448, 0.5000000596046448, 0.5000000596046448]"
+h <= 1e-7 returns midpoint,softplus,float32,True,"[0.5000000596046448, 0.5000000596046448, 0.5000000596046448, 0.5000000596046448]"
+"broadcast (5,1) x (1,3) equals elementwise loop",hard,float32,True,"shape=(5, 3)"
+"broadcast (5,1) x (1,3) equals elementwise loop",tanh,float32,True,"shape=(5, 3)"
+"broadcast (5,1) x (1,3) equals elementwise loop",softplus,float32,True,"shape=(5, 3)"
+|z|=10000 finite and saturates to bounds,hard beta=1,float32,True,"[0.20000000298023224, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,tanh beta=1,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,tanh beta=2,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,tanh beta=5,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,tanh beta=10,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,tanh beta=20,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,tanh beta=50,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,softplus beta=1,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,softplus beta=2,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,softplus beta=5,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,softplus beta=10,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,softplus beta=20,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=10000 finite and saturates to bounds,softplus beta=50,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,hard beta=1,float32,True,"[0.20000000298023224, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=1,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=2,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=5,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=10,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=20,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,tanh beta=50,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=1,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=2,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=5,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=10,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=20,float32,True,"[0.19999998807907104, 0.699999988079071]"
+|z|=1e+06 finite and saturates to bounds,softplus beta=50,float32,True,"[0.19999998807907104, 0.699999988079071]"
+beta=0.0 rejected,tanh,float32,True,
+beta=0.0 rejected,softplus,float32,True,
+beta=-1.0 rejected,tanh,float32,True,
+beta=-1.0 rejected,softplus,float32,True,
+beta=nan rejected,tanh,float32,True,
+beta=nan rejected,softplus,float32,True,
+beta=inf rejected,tanh,float32,True,
+beta=inf rejected,softplus,float32,True,
+output dtype equals input dtype,hard,float32,True,torch.float32
+output dtype equals input dtype,tanh,float32,True,torch.float32
+output dtype equals input dtype,softplus,float32,True,torch.float32

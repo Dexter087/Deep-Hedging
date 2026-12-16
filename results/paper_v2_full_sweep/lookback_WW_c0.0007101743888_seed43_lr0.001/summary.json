@@ -1,0 +1,22 @@
+{
+  "option": "lookback",
+  "method": "WW",
+  "cost": 0.000710174388842549,
+  "seed": 43,
+  "lr": 0.001,
+  "epochs": 0,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 1000,
+  "grid": "legacy_28",
+  "test_loss": 1.0185602068901063,
+  "utility": -1.0185602068901063,
+  "premium": 0.018390065835144666,
+  "mean_turnover": 0.3404589906334877,
+  "mean_transaction_cost": 0.00024227532412623987,
+  "no_trade_fraction": 0.0,
+  "zero_cost_delta_premium": 0.01807216187001489,
+  "price_spread": 0.00031790396512977603,
+  "runtime_seconds": 0.41972799999348354,
+  "peak_allocated_mib": 206.044921875
+}

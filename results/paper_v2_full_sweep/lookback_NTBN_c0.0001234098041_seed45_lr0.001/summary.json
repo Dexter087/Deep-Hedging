@@ -1,0 +1,22 @@
+{
+  "option": "lookback",
+  "method": "NTBN",
+  "cost": 0.00012340980408667956,
+  "seed": 45,
+  "lr": 0.001,
+  "epochs": 1000,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 1000,
+  "grid": "legacy_28",
+  "test_loss": 1.018323963880539,
+  "utility": -1.018323963880539,
+  "premium": 0.018158102165504376,
+  "mean_turnover": 0.7040631383657455,
+  "mean_transaction_cost": 8.747996143938508e-05,
+  "no_trade_fraction": 0.0,
+  "zero_cost_delta_premium": 0.018066665365740878,
+  "price_spread": 9.143679976349878e-05,
+  "runtime_seconds": 54.55762500000128,
+  "peak_allocated_mib": 846.3193359375
+}

@@ -1,0 +1,9 @@
+source_file,role,rows,runtime_seconds,sha256
+summary(2).csv,"European WW-tanh, LR .001",6,1354.356484200005,e58b627f47fd3ccdc45aab80439388d0445590058b8943f734b67d0cec040be5
+summary(3).csv,Original full sweep,660,43284.687975799985,fbf15666d8b8b276d45b96301480f5372ee995b49bf3bd70c0b44b192f1694b6
+summary(4).csv,"European Softplus, LR .001",6,495.3999208000023,d7ed39b80971e991fb86cfaee3673f2c444b1da5925ff36d65d3da8c9842ba76
+summary(5).csv,"Lookback Softplus, LR .001",6,407.5432967000088,46379a6530b4b52a874db88c955de56e282cd85c7d2ddb5f5d1a026188a8a2f2
+summary(6).csv,"Lookback WW-hard/tanh, LR .001",12,724.7565724000015,0ef9b94cbb05fb403c3b32c161a36b5756e844452498905504abf89b622e9673
+summary(7).csv,"European WW-hard, LR .001",6,469.02963939997426,bdb997a8801600114fcc330b7b81b80b25daccf16e2ca5dadf6bd05fd2f8922e
+summary(8).csv,"Zero-prior hard/tanh, LR .001",24,2676.9546034999657,bccf8b6e71442a9f0c14a39fed17072219cdff72e4a7265b5f54d1ebb2ccadd0
+summary(9).csv,"European three clamps, LR .01",18,5911.324967400025,e9359e91c41836e2d0e3dcdb9e04b0e48a67cf1c19552d9196ae924c263eee44

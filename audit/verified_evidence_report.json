@@ -1,0 +1,19 @@
+{
+  "retained_evidence_files": 2243,
+  "omitted_redundant_pngs": 324,
+  "reported_original_commit": "c061a1a673a82d63278ba6a3a4bf869a615a6c48",
+  "reported_original_clean": true,
+  "all_retained_manifest_hashes_match": true,
+  "recorded_source_hash_checks": 18,
+  "summary_rows": 738,
+  "trained_histories": 518,
+  "canonical_model_files": 518,
+  "analytical_rows": 220,
+  "gradient_histories": 78,
+  "gradient_flags_verified": 48,
+  "weight_archives": 575,
+  "finite_float32_values": 1941518,
+  "model_storage_length_shape_checks": 571,
+  "actual_torch_state_loads": 0,
+  "notes": "Structural, data and provenance checks only; no GPU inference or retraining. Git commit/status are from collected metadata, not a fresh remote clone."
+}

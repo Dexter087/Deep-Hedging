@@ -1,0 +1,22 @@
+{
+  "option": "european",
+  "method": "NAKED",
+  "cost": 0.0005530843701478336,
+  "seed": 42,
+  "lr": 0.001,
+  "epochs": 0,
+  "paths": 1000,
+  "evaluation_repetitions": 2,
+  "validation_interval": 10,
+  "grid": "legacy_28",
+  "test_loss": 1.0243767499923706,
+  "utility": -1.0243767499923706,
+  "premium": 0.024084363262581884,
+  "mean_turnover": 0.0,
+  "mean_transaction_cost": 0.0,
+  "no_trade_fraction": 1.0,
+  "zero_cost_delta_premium": 0.022137316905990367,
+  "price_spread": 0.0019470463565915176,
+  "runtime_seconds": 0.019196500004909467,
+  "peak_allocated_mib": 66.39306640625
+}

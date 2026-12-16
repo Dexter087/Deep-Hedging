@@ -1,0 +1,18 @@
+{
+  "option": "european",
+  "method": "NTBN",
+  "cost": 0.006737946999085467,
+  "seed": 42,
+  "lr": 0.001,
+  "epochs": 1000,
+  "paths": 50000,
+  "evaluation_repetitions": 20,
+  "validation_interval": 10,
+  "test_loss": 1.0238283336162568,
+  "utility": -1.0238283336162568,
+  "premium": 0.023548858761397,
+  "zero_cost_delta_premium": 0.022882599543815288,
+  "price_spread": 0.000666259217581712,
+  "runtime_seconds": 230.093993399998,
+  "peak_allocated_mib": 895.4423828125
+}

@@ -1,0 +1,36 @@
+[PASS] 6 of 6 expected runs finished
+[PASS] cost 0.000553084 seed 42: all three methods present (matched group)
+[PASS] cost 0.00673795 seed 42: all three methods present (matched group)
+[PASS] WW_HARD cost 0.000553084: finite training loss and gradient norm
+       WW_HARD cost 0.000553084: epochs with gradient norm < 1e-8: 0; min gradient norm 1.441e-04
+[PASS] WW_HARD cost 0.00673795: finite training loss and gradient norm
+       WW_HARD cost 0.00673795: epochs with gradient norm < 1e-8: 38; min gradient norm 0.000e+00
+[PASS] WW_NTBN cost 0.000553084: finite training loss and gradient norm
+       WW_NTBN cost 0.000553084: epochs with gradient norm < 1e-8: 0; min gradient norm 9.083e-05
+[PASS] WW_NTBN cost 0.00673795: finite training loss and gradient norm
+       WW_NTBN cost 0.00673795: epochs with gradient norm < 1e-8: 0; min gradient norm 1.023e-03
+[PASS] WW_SOFTPLUS cost 0.000553084: finite training loss and gradient norm
+       WW_SOFTPLUS cost 0.000553084: epochs with gradient norm < 1e-8: 0; min gradient norm 8.424e-05
+[PASS] WW_SOFTPLUS cost 0.00673795: finite training loss and gradient norm
+       WW_SOFTPLUS cost 0.00673795: epochs with gradient norm < 1e-8: 0; min gradient norm 3.537e-05
+config: {"paths": 2048, "epochs": 100, "eval_reps": 3, "val_every": 25, "device": "cpu", "grid": "legacy_28", "lr": 0.001, "beta": 10.0, "version": "clamp_v1", "torch": "2.14.1+cpu", "source_sha256": {"reproduction/paper_reproduction_v2.py": "5db6097f99c4b7a0b7a1fefb49e4c66dac0680bd13f9927ec49d7706b2963297", "modern/modern_comparison.py": "254fe2c1fc36be8f4e31c59898a35f352ea2913adb9007e0e15db27a7e9f07a9", "experiments/clamp_ablation/clamp_functions.py": "8bba29fb7f7c0c8ebc8e0e34ba9d18785b8005611d749534e9f9de61b00811a5"}}
+
+Final test metrics (one seed; compare only within a cost):
+       cost      method  test_loss   premium  price_spread  mean_turnover  mean_transaction_cost  trade_frequency  trade_frequency_gt_1e-5  trade_frequency_gt_1e-3  no_trade_fraction_lt_1e-3   pnl_std  cvar95_loss  mean_band_halfwidth  degenerate_band_fraction  runtime_seconds
+0.000553084     WW_HARD    1.02326 0.0229901    0.00090342       0.416335            0.000238183         0.231829                 0.231759                 0.225935                          0 0.0188149    0.0626736             0.503762                         0          15.2737
+0.000553084     WW_NTBN    1.02374 0.0234609     0.0013742        2.04123             0.00113831         0.999523                 0.991031                 0.953206                          0 0.0129258    0.0467933             0.248855                 0.0367025          12.9515
+0.000553084 WW_SOFTPLUS    1.02323 0.0229682   0.000881523          0.429            0.000244738         0.999884                 0.885515                 0.546259                          0 0.0182736    0.0628834             0.508595                         0          14.6601
+ 0.00673795     WW_HARD    1.02339 0.0231208    0.00103413              0                      0                0                        0                        0                          1 0.0337948     0.120344              1.88788                         0          10.3346
+ 0.00673795     WW_NTBN    1.03969 0.0389241     0.0168374        2.38218              0.0161951         0.999587                  0.99099                 0.954334                          0 0.0268236    0.0891443              0.37246                  0.124826          13.8374
+ 0.00673795 WW_SOFTPLUS     1.0234 0.0231293    0.00104259     0.00124245            8.47441e-06         0.999849                 0.692621                        0                   0.518555 0.0337792     0.120277              2.12951                         0          14.6081
+
+Differences to WW_HARD within each cost:
+  option      cost  seed      method  test_loss_minus_ww_hard  premium_minus_ww_hard  price_spread_minus_ww_hard  mean_turnover_minus_ww_hard  mean_transaction_cost_minus_ww_hard  trade_frequency_gt_1e-3_minus_ww_hard  pnl_std_minus_ww_hard  cvar95_loss_minus_ww_hard  price_spread_ratio_to_ww_hard
+european 0.0005531    42     WW_HARD                        0                      0                           0                            0                                    0                                      0                      0                          0                              1
+european 0.0005531    42     WW_NTBN                0.0004818              0.0004708                   0.0004708                        1.625                            0.0009001                                 0.7273              -0.005889                   -0.01588                          1.521
+european 0.0005531    42 WW_SOFTPLUS               -2.241e-05              -2.19e-05                   -2.19e-05                      0.01267                            6.555e-06                                 0.3203             -0.0005413                  0.0002099                         0.9758
+european  0.006738    42     WW_HARD                        0                      0                           0                            0                                    0                                      0                      0                          0                              1
+european  0.006738    42     WW_NTBN                   0.0163                 0.0158                      0.0158                        2.382                               0.0162                                 0.9543              -0.006971                    -0.0312                          16.28
+european  0.006738    42 WW_SOFTPLUS                8.663e-06              8.465e-06                   8.465e-06                     0.001242                            8.474e-06                                      0              -1.56e-05                  -6.64e-05                          1.008
+
+Saved to /content/drive/MyDrive/DeepHedging_Ananya/pilot_2048_100_cpu/analysis
