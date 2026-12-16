@@ -26,3 +26,5 @@ Thumbs.db
 *.toc
 *.synctex.gz
 # Archived .pth weights, CSVs and figures are intentionally tracked.
+/docs/
+/docs/

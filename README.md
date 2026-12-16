@@ -21,16 +21,9 @@ The project uses synthetic market paths, not a downloaded historical financial d
 | audit/ | Original evidence manifest, omissions list, verification script and audit report. |
 | requirements.txt | Recorded Windows GPU environment freeze; not a portable one-command installation guarantee. |
 | requirements-portable.txt | Minimal cross-platform Python library list; install a suitable PyTorch build separately. |
-| docs/ | Final report PDF, eight-slide presentation PDF and editable PPTX, and LaTeX report source. |
 | SUBMISSION_SHA256.txt | SHA-256 hashes for files included in this package. |
 
-**Compact package policy:** all exported source, numeric results, histories, final weights and configuration files are retained unchanged. The only original evidence files omitted are 324 redundant PNGs from the full transaction-cost sweep, listed explicitly in audit/omitted_redundant_sweep_pngs.txt. Their underlying numeric data and selected representative plots remain. The unabridged evidence export is DeepHedging_Evidence_20261216_135625.zip. Optimizer checkpoints and the virtual environment were excluded by the evidence collector before this package was made.
-
-## Final documents
-- [Final research report](docs/Deep_Hedging_Final_Report.pdf)
-- [Final presentation (PDF)](docs/Deep_Hedging_Final_Presentation.pdf)
-- [Final presentation (editable PowerPoint)](docs/Deep_Hedging_Final_Presentation.pptx)
-- [Report source](docs/report_source/)
+**Compact package policy:** all collected experiment source, numeric results, histories, final weights and configuration files are retained unchanged. The only original evidence files omitted are 324 redundant PNGs from the full transaction-cost sweep, listed explicitly in audit/omitted_redundant_sweep_pngs.txt. Their underlying numeric data and selected representative plots remain. The unabridged evidence export is DeepHedging_Evidence_20261216_135625.zip. Optimizer checkpoints and the virtual environment were excluded by the evidence collector before this package was made.
 
 ## Start here: reproduce the figures without a GPU
 From the extracted project root, use the existing Python environment with NumPy, pandas, Matplotlib and SciPy:
@@ -95,4 +88,4 @@ Price spread in this project is the entropic premium relative to the matching se
 - Imaki et al., *No-Transaction Band Network: A Neural Network Architecture for Efficient Deep Hedging*. 2021 preprint: https://arxiv.org/abs/2103.01775 ; original repository: https://github.com/pfnet-research/NoTransactionBandNetwork
 - Arzel and Lehdili, *Bridging Stochastic Control and Deep Hedging: Structural Priors for No-Transaction Band Networks*. 2026 preprint: https://arxiv.org/abs/2603.29994
 
-The original repository license is preserved in original/LICENSE. The team implementation and analysis are distinguished from original authors' materials. The PDF citations and exact published protocol should be checked in the final academic report.
+The original repository license is preserved in original/LICENSE. The team implementation and analysis are distinguished from original authors' materials. The reproduction scope, experiment assumptions, and limitations are documented above and in the audit materials.
